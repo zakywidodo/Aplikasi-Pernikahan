@@ -34,6 +34,7 @@ interface AppContextValue {
   openQuickTx: (opts?: { type?: 'expense' | 'income'; fundSourceId?: string }) => void;
   closeQuickTx: () => void;
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
+  dismissToast: () => void;
   setSession: (token: string, user: AuthUser, wedding: WeddingMembershipSummary | null) => void;
   refreshProfile: () => Promise<void>;
   refreshOfflineQueue: () => Promise<void>;
@@ -64,6 +65,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => {
       setToast((prev) => (prev?.id === id ? null : prev));
     }, 3500);
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    setToast(null);
   }, []);
 
   const bumpSyncVersion = useCallback(() => {
@@ -213,6 +218,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         openQuickTx,
         closeQuickTx,
         showToast,
+        dismissToast,
         setSession,
         refreshProfile,
         refreshOfflineQueue,

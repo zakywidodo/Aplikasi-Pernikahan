@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { MobileLayout } from '../components/MobileLayout';
+import { SelectDropdown } from '../components/SelectDropdown';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 import { formatRupiah } from '../lib/format';
@@ -307,21 +308,20 @@ export function WalletsPage() {
                 onChange={(e) => setWalletName(e.target.value)}
                 className="w-full rounded-xl bg-white border border-[#E2DACB] px-3.5 py-2.5 text-sm"
               />
-              <select
+              <SelectDropdown
+                label="Tipe Kantong Dana"
                 value={walletType}
-                onChange={(e) =>
-                  setWalletType(
-                    e.target.value as 'joint' | 'groom' | 'bride' | 'family' | 'other',
-                  )
+                onChange={(val) =>
+                  setWalletType(val as 'joint' | 'groom' | 'bride' | 'family' | 'other')
                 }
-                className="w-full rounded-xl bg-white border border-[#E2DACB] px-3.5 py-2.5 text-sm"
-              >
-                <option value="joint">Tabungan Bersama</option>
-                <option value="groom">Pihak Pria</option>
-                <option value="bride">Pihak Wanita</option>
-                <option value="family">Keluarga</option>
-                <option value="other">Lainnya</option>
-              </select>
+                options={[
+                  { value: 'joint', label: 'Tabungan Bersama' },
+                  { value: 'groom', label: 'Pihak Pria' },
+                  { value: 'bride', label: 'Pihak Wanita' },
+                  { value: 'family', label: 'Keluarga' },
+                  { value: 'other', label: 'Lainnya' },
+                ]}
+              />
               <input
                 type="text"
                 inputMode="numeric"

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { MobileLayout } from '../components/MobileLayout';
 import { PayInstallmentSheet, InstallmentToPay } from '../components/PayInstallmentSheet';
+import { SelectDropdown } from '../components/SelectDropdown';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 import { formatDueBadge, formatRupiah } from '../lib/format';
@@ -443,20 +444,16 @@ export function BudgetPage() {
               </button>
             </div>
             <form onSubmit={handleCreateVendor} className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold mb-1">Kategori Anggaran</label>
-                <select
-                  value={vendorCategoryId}
-                  onChange={(e) => setVendorCategoryId(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#E2DACB] px-3 py-2.5 text-sm"
-                >
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <SelectDropdown
+                label="Kategori Anggaran"
+                value={vendorCategoryId}
+                onChange={setVendorCategoryId}
+                placeholder="Pilih kategori"
+                options={categories.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                }))}
+              />
               <input
                 type="text"
                 placeholder="Nama Vendor (misal: Catering Berkah)"

@@ -47,7 +47,13 @@ export const UpdateProfileSchema = registry.register(
   'UpdateProfileRequest',
   z.object({
     name: z.string().trim().min(2).max(120).optional().openapi({ example: 'Raka Pratama' }),
-    avatarUrl: z.string().url('URL avatar tidak valid').nullable().optional().openapi({ example: null }),
+    avatarUrl: z
+      .string()
+      .trim()
+      .min(1, 'URL avatar tidak boleh kosong')
+      .nullable()
+      .optional()
+      .openapi({ example: null }),
   }),
 );
 
@@ -217,6 +223,39 @@ export function registerAuthOpenApi() {
     responses: {
       200: {
         description: 'Profil berhasil diperbarui',
+        content: {
+          'application/json': {
+            schema: z.object({
+              success: z.literal(true),
+              data: z.object({ user: AuthUserDtoSchema }),
+            }),
+          },
+        },
+      },
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/auth/profile/avatar',
+    tags: ['Auth'],
+    summary: 'Upload foto profil pengguna (JPG, PNG, atau WebP maks 5MB)',
+    security: [{ [bearerAuth.name]: [] }],
+    request: {
+      body: {
+        required: true,
+        content: {
+          'multipart/form-data': {
+            schema: z.object({
+              avatar: z.any().openapi({ type: 'string', format: 'binary' }),
+            }),
+          },
+        },
+      },
+    },
+    responses: {
+      200: {
+        description: 'Foto profil berhasil diunggah',
         content: {
           'application/json': {
             schema: z.object({

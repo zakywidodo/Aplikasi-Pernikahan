@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Paperclip, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { ReceiptPicker } from './ReceiptPicker';
 import { api } from '../lib/api';
 import { formatRupiah } from '../lib/format';
 import { useApp } from '../context/AppContext';
@@ -164,16 +165,11 @@ export function PayInstallmentSheet({
             />
           </div>
 
-          <label className="flex items-center justify-center gap-2 w-full rounded-2xl bg-white border border-[#C9C1B2] py-2.5 px-4 text-xs font-semibold text-[#1E352B] cursor-pointer">
-            <Paperclip className="w-4 h-4 text-[#355847]" />
-            <span>{receiptFile ? receiptFile.name : 'Upload Bukti Bayar (Foto / PDF)'}</span>
-            <input
-              type="file"
-              accept="image/*,application/pdf"
-              className="hidden"
-              onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
-            />
-          </label>
+          <ReceiptPicker
+            file={receiptFile}
+            onChange={setReceiptFile}
+            label="Upload Bukti Bayar (Kamera / Galeri / PDF)"
+          />
 
           <button
             type="submit"

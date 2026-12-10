@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { MobileLayout } from '../components/MobileLayout';
+import { SelectDropdown } from '../components/SelectDropdown';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 import { formatDateId, formatRupiah } from '../lib/format';
@@ -166,41 +167,37 @@ export function TransactionsPage() {
         </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <select
+          <SelectDropdown
+            size="sm"
             value={txType}
-            onChange={(e) => setTxType(e.target.value as '' | 'expense' | 'income')}
-            className="rounded-xl bg-white border border-[#E2DACB] px-2.5 py-2 text-xs text-[#1E352B]"
-          >
-            <option value="">Semua Tipe</option>
-            <option value="expense">Pengeluaran</option>
-            <option value="income">Dana Masuk</option>
-          </select>
+            onChange={(val) => setTxType(val as '' | 'expense' | 'income')}
+            options={[
+              { value: '', label: 'Semua Tipe' },
+              { value: 'expense', label: 'Pengeluaran' },
+              { value: 'income', label: 'Dana Masuk' },
+            ]}
+          />
 
-          <select
+          <SelectDropdown
+            size="sm"
             value={fundSourceId}
-            onChange={(e) => setFundSourceId(e.target.value)}
-            className="rounded-xl bg-white border border-[#E2DACB] px-2.5 py-2 text-xs text-[#1E352B]"
-          >
-            <option value="">Semua Dompet</option>
-            {wallets.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </select>
+            onChange={setFundSourceId}
+            options={[
+              { value: '', label: 'Semua Dompet' },
+              ...wallets.map((w) => ({ value: w.id, label: w.name })),
+            ]}
+          />
 
-          <select
+          <SelectDropdown
+            size="sm"
+            align="right"
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="rounded-xl bg-white border border-[#E2DACB] px-2.5 py-2 text-xs text-[#1E352B]"
-          >
-            <option value="">Semua Pos</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryId}
+            options={[
+              { value: '', label: 'Semua Pos' },
+              ...categories.map((c) => ({ value: c.id, label: c.name })),
+            ]}
+          />
         </div>
       </div>
 

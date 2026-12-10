@@ -1,9 +1,36 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, User, X } from 'lucide-react';
 import { WeddingHeroIllustration } from '../components/WeddingIllustrations';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || '';
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: {
+          initialize: (config: {
+            client_id: string;
+            callback: (response: { credential?: string }) => void;
+          }) => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: {
+              theme?: 'outline' | 'filled_blue' | 'filled_black';
+              size?: 'large' | 'medium' | 'small';
+              text?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin';
+              shape?: 'rectangular' | 'pill';
+              width?: number;
+            },
+          ) => void;
+        };
+      };
+    };
+  }
+}
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -19,6 +46,7 @@ export function LoginPage() {
   const [googleModalOpen, setGoogleModalOpen] = useState(false);
   const [googleEmail, setGoogleEmail] = useState('dinda@demo.id');
   const [googleName, setGoogleName] = useState('Dinda Maharani');
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
 
   const handleAuthSuccess = (
     token: string,
@@ -32,6 +60,56 @@ export function LoginPage() {
       navigate('/onboarding', { replace: true });
     }
   };
+
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID) return;
+
+    const initGsi = () => {
+      const gsi = window.google?.accounts?.id;
+      if (!gsi || !googleBtnRef.current) return;
+
+      gsi.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: async (response) => {
+          if (!response.credential) {
+            showToast('Google tidak mengembalikan token login', 'error');
+            return;
+          }
+          setLoading(true);
+          try {
+            const res = await api.auth.google({ idToken: response.credential });
+            showToast('Berhasil masuk dengan Google!', 'success');
+            handleAuthSuccess(res.token, res.user, res.wedding);
+          } catch (err) {
+            showToast(err instanceof Error ? err.message : 'Login Google gagal', 'error');
+          } finally {
+            setLoading(false);
+          }
+        },
+      });
+
+      googleBtnRef.current.innerHTML = '';
+      gsi.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        width: 340,
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      initGsi();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = initGsi;
+    document.head.appendChild(script);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,16 +179,22 @@ export function LoginPage() {
           </div>
 
           {/* Google CTA */}
-          <button
-            type="button"
-            onClick={() => setGoogleModalOpen(true)}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#355847] hover:bg-[#2A4638] text-white font-semibold text-sm flex items-center justify-center gap-3 shadow-md shadow-[#355847]/20 transition-all"
-          >
-            <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center text-xs font-extrabold text-[#355847]">
-              G
-            </span>
-            <span>Lanjutkan dengan Google</span>
-          </button>
+          {GOOGLE_CLIENT_ID ? (
+            <div className="flex justify-center">
+              <div ref={googleBtnRef} className="min-h-[44px] flex items-center justify-center" />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setGoogleModalOpen(true)}
+              className="w-full py-3.5 px-4 rounded-2xl bg-[#355847] hover:bg-[#2A4638] text-white font-semibold text-sm flex items-center justify-center gap-3 shadow-md shadow-[#355847]/20 transition-all"
+            >
+              <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center text-xs font-extrabold text-[#355847]">
+                G
+              </span>
+              <span>Lanjutkan dengan Google</span>
+            </button>
+          )}
 
           <div className="flex items-center gap-3 my-5">
             <div className="flex-1 h-px bg-[#E0D8CA]" />

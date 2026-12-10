@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import { MobileLayout } from '../components/MobileLayout';
+import { SelectDropdown } from '../components/SelectDropdown';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 import type { CurrentWeddingData, ReportSummaryData } from '../types/api';
@@ -175,18 +176,21 @@ export function SettingsPage() {
             <span>Preferensi Notifikasi</span>
           </div>
 
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center justify-between text-xs gap-3">
             <span className="text-[#64746B]">Pengingat jatuh tempo (H-hari)</span>
-            <select
-              value={dueReminderDays}
-              onChange={(e) => setDueReminderDays(Number(e.target.value))}
-              className="rounded-lg bg-[#FAF7F2] border border-[#E2DACB] px-2.5 py-1.5 text-xs font-semibold"
-            >
-              <option value={1}>H-1</option>
-              <option value={3}>H-3</option>
-              <option value={7}>H-7</option>
-              <option value={14}>H-14</option>
-            </select>
+            <SelectDropdown
+              size="sm"
+              align="right"
+              className="w-24 shrink-0"
+              value={String(dueReminderDays)}
+              onChange={(val) => setDueReminderDays(Number(val))}
+              options={[
+                { value: '1', label: 'H-1' },
+                { value: '3', label: 'H-3' },
+                { value: '7', label: 'H-7' },
+                { value: '14', label: 'H-14' },
+              ]}
+            />
           </div>
 
           <label className="flex items-center justify-between text-xs cursor-pointer">
@@ -244,11 +248,24 @@ export function SettingsPage() {
                 key={m.id}
                 className="flex items-center justify-between bg-[#FAF7F2] rounded-xl px-3 py-2"
               >
-                <div>
-                  <p className="text-xs font-bold text-[#1E352B]">{m.name}</p>
-                  <p className="text-[11px] text-[#64746B]">
-                    {m.label} • {m.email}
-                  </p>
+                <div className="flex items-center gap-2.5">
+                  {m.avatarUrl ? (
+                    <img
+                      src={m.avatarUrl}
+                      alt={m.name}
+                      className="w-8 h-8 rounded-full object-cover border border-[#EAE3D5]"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-[#EFE7D6] flex items-center justify-center text-xs font-bold text-[#355847]">
+                      {m.name.slice(0, 1).toUpperCase()}
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-xs font-bold text-[#1E352B]">{m.name}</p>
+                    <p className="text-[11px] text-[#64746B]">
+                      {m.label} • {m.email}
+                    </p>
+                  </div>
                 </div>
                 <CheckCircle2 className="w-4 h-4 text-[#355847]" />
               </div>

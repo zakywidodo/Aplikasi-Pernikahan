@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Check,
   Clock,
-  Paperclip,
   Plus,
   ShoppingCart,
   User,
@@ -10,6 +9,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { ReceiptPicker } from './ReceiptPicker';
 import { useApp } from '../context/AppContext';
 import { ApiError, api } from '../lib/api';
 import { enqueueOfflineTransaction, getCachedData, setCachedData } from '../lib/offlineDb';
@@ -374,23 +374,12 @@ export function QuickTransactionSheet() {
           </div>
 
           {/* Lampiran Struk */}
-          <label className="flex items-center justify-center gap-2 w-full rounded-2xl bg-white border border-[#C9C1B2] py-3 px-4 text-sm font-semibold text-[#1E352B] cursor-pointer hover:bg-[#F7F3EA]">
-            <Paperclip className="w-4 h-4 text-[#355847]" />
-            <span>
-              {receiptFile
-                ? receiptFile.name
-                : isOnline
-                  ? 'Lampiran Struk (Opsional)'
-                  : 'Mode Offline: Lampiran tersedia saat online'}
-            </span>
-            <input
-              type="file"
-              accept="image/*,application/pdf"
-              disabled={!isOnline}
-              className="hidden"
-              onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
-            />
-          </label>
+          <ReceiptPicker
+            file={receiptFile}
+            onChange={setReceiptFile}
+            disabled={!isOnline}
+            label="Lampiran Struk (Kamera / Galeri)"
+          />
 
           {/* Submit */}
           <button

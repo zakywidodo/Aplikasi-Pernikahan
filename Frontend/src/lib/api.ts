@@ -102,6 +102,14 @@ export const api = {
         method: 'PATCH',
         body: JSON.stringify(body),
       }),
+    uploadAvatar: (file: File) => {
+      const form = new FormData();
+      form.append('avatar', file);
+      return requestJson<{ user: AuthUser }>('/api/auth/profile/avatar', {
+        method: 'POST',
+        body: form,
+      });
+    },
     updatePassword: (body: { currentPassword?: string; newPassword: string }) =>
       requestJson<void>('/api/auth/password', {
         method: 'PATCH',

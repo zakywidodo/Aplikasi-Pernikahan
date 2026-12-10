@@ -4,7 +4,7 @@ import { BarChart3, Home, Plus, User, Wallet } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export function MobileLayout({ children }: { children: React.ReactNode }) {
-  const { openQuickTx, toast } = useApp();
+  const { openQuickTx } = useApp();
 
   const navItemClass = ({ isActive }: { isActive: boolean }) =>
     `flex flex-col items-center justify-center gap-1 py-1.5 px-2 text-[11px] font-medium transition-colors relative ${
@@ -14,22 +14,6 @@ export function MobileLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-[#F2ECE2]/60 flex justify-center">
       <div className="w-full max-w-[430px] min-h-dvh bg-[#FAF7F2] relative flex flex-col shadow-xl shadow-[#1E352B]/5">
-        {toast && (
-          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[390px]">
-            <div
-              className={`rounded-2xl px-4 py-3 text-sm font-medium shadow-lg border backdrop-blur-sm ${
-                toast.type === 'error'
-                  ? 'bg-[#FDECEB]/95 text-[#B42318] border-[#F6C8C5]'
-                  : toast.type === 'info'
-                    ? 'bg-[#FFF9EB]/95 text-[#8A6116] border-[#F0DCB3]'
-                    : 'bg-[#1E352B]/95 text-white border-[#355847]'
-              }`}
-            >
-              {toast.message}
-            </div>
-          </div>
-        )}
-
         <main className="flex-1 pb-24 px-4 pt-4">{children}</main>
 
         <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-[#EAE3D5] px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 z-30">

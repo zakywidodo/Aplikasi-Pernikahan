@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authenticate } from '../../middleware/auth';
+import { toPublicAvatarUrl, uploadAvatarMiddleware } from '../../middleware/upload';
 import { validateRequest } from '../../middleware/validate';
 import {
   GoogleAuthSchema,
@@ -83,6 +84,24 @@ authRouter.patch(
   async (req, res, next) => {
     try {
       const data = await updateUserProfile(req.authUser!.userId, req.body);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+authRouter.post(
+  '/profile/avatar',
+  authenticate,
+  uploadAvatarMiddleware.single('avatar'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) {
+        throw badRequest('File foto profil (field: avatar) wajib diunggah', undefined, 'FILE_REQUIRED');
+      }
+      const avatarUrl = toPublicAvatarUrl(req.file.filename);
+      const data = await updateUserProfile(req.authUser!.userId, { avatarUrl });
       res.json({ success: true, data });
     } catch (err) {
       next(err);
